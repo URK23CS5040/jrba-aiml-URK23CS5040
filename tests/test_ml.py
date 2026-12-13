@@ -31,3 +31,21 @@ def test_encode_labels_case_and_spaces():
 def test_encode_labels_invalid_value():
     with pytest.raises(KeyError):
         ml_utils.encode_labels(["maybe"])
+
+
+# Bug 2: scaler must be fitted only on training data
+
+def test_scaler_fitted_on_training_rows_only():
+    X = [[float(i), float(i * i)] for i in range(40)]
+    y = [0] * 28 + [1] * 12
+
+    a, b, c, d, scaler = ml_utils.split_and_scale(X, y)
+
+    assert len(a) == 30
+    assert len(b) == 10
+    assert sum(d) == 3
+
+    # Scaled training data should have mean approximately zero.
+    assert round(float(a.mean(axis=0)[0]), 6) == 0.0
+    assert round(float(a.mean(axis=0)[1]), 6) == 0.0
+
