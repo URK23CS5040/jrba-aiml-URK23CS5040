@@ -42,15 +42,17 @@ def apply_threshold(probabilities, threshold=0.5):
 def confusion_counts(y_true, y_pred):
     """Return (tn, fp, fn, tp) for 0/1 labels."""
     tn = fp = fn = tp = 0
+
     for actual, predicted in zip(y_true, y_pred):
         if actual == 1 and predicted == 1:
             tp += 1
         elif actual == 0 and predicted == 0:
             tn += 1
-        elif actual == 1 and predicted == 0:
+        elif actual == 0 and predicted == 1:
             fp += 1
         else:
             fn += 1
+
     return tn, fp, fn, tp
 
 

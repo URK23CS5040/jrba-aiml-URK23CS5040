@@ -49,3 +49,11 @@ def test_scaler_fitted_on_training_rows_only():
     assert round(float(a.mean(axis=0)[0]), 6) == 0.0
     assert round(float(a.mean(axis=0)[1]), 6) == 0.0
 
+# Bug 4: confusion counts must be returned as (tn, fp, fn, tp)
+
+def test_confusion_counts_order():
+    y_true = [0, 0, 0, 0, 1, 1]
+    y_pred = [0, 1, 0, 0, 0, 0]
+
+    assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 0)
+
