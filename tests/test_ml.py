@@ -76,3 +76,57 @@ def test_f1_harmonic_mean():
 
 def test_f1_zero_values():
     assert ml_utils.f1(0.0, 0.0) == 0.0
+
+# Ticket classifier tests
+
+def test_clean_text_lowercase_and_spaces():
+    result = tickets.clean_text("  NET   NOT Working!! ")
+    assert result == "net not working"
+
+def test_clean_text_removes_special_characters():
+    result = tickets.clean_text("Bill #500!! paid @ 10AM")
+    assert result == "bill 500 paid 10am"
+
+def test_build_text_model():
+    model = tickets.build_text_model()
+
+    assert "tfidf" in model.named_steps
+    assert "nb" in model.named_steps
+
+def test_ticket_model_training():
+    df = pd.read_csv("data/tickets.csv")
+
+    model, metrics, X_test, y_test = tickets.train_and_evaluate(df)
+
+    assert len(X_test) > 0
+    assert len(y_test) > 0
+    assert 0 <= metrics["accuracy"] <= 1
+    assert 0 <= metrics["macro_f1"] <= 1
+    assert hasattr(model, "predict")
+
+def test_predict_ticket_returns_valid_category():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model()
+    model.fit(df["text"], df["category"])
+
+    category, probability = tickets.predict_ticket(
+        model,
+        "Internet not working"
+    )
+
+    assert category in tickets.CATEGORIES + ["needs_human"]
+    assert 0 <= probability <= 1
+
+def test_predict_ticket_human_review():
+    df = pd.read_csv("data/tickets.csv")
+    model = tickets.build_text_model()
+    model.fit(df["text"], df["category"])
+
+    category, probability = tickets.predict_ticket(
+        model,
+        "hello",
+        min_confidence=1.0
+    )
+
+    assert category == "needs_human"
+    assert 0 <= probability <= 1
