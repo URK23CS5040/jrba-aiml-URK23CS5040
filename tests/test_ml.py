@@ -67,3 +67,12 @@ def test_precision_recall_zero_denominator():
 
     assert precision == 0.0
     assert recall == 0.0
+
+# Bug 6: F1 must use the harmonic mean
+
+def test_f1_harmonic_mean():
+    assert ml_utils.f1(0.75, 0.50) == 0.6
+
+
+def test_f1_zero_values():
+    assert ml_utils.f1(0.0, 0.0) == 0.0
