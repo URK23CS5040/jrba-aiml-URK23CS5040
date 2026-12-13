@@ -130,3 +130,10 @@ def test_predict_ticket_human_review():
 
     assert category == "needs_human"
     assert 0 <= probability <= 1
+
+def test_ticket_main_without_arguments(capsys):
+    result = tickets.main([])
+    captured = capsys.readouterr()
+
+    assert result == 1
+    assert 'Usage: python tickets.py' in captured.err
