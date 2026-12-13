@@ -57,3 +57,13 @@ def test_confusion_counts_order():
 
     assert ml_utils.confusion_counts(y_true, y_pred) == (3, 1, 2, 0)
 
+# Bug 5: precision and recall should return 0.0 when denominator is zero
+
+def test_precision_recall_zero_denominator():
+    precision, recall = ml_utils.precision_recall(
+        [0, 0, 0],
+        [0, 0, 0]
+    )
+
+    assert precision == 0.0
+    assert recall == 0.0
